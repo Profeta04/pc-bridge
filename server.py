@@ -39,6 +39,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, unquote, parse_qs
 
 TOKEN = os.environ.get("BRIDGE_TOKEN", "")
+TOKEN_ALT = os.environ.get("BRIDGE_TOKEN_ALT", "")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("BRIDGE_DATA", os.path.join(BASE_DIR, "data"))
 HOST = os.environ.get("HOST", "127.0.0.1")
@@ -113,7 +114,8 @@ class Handler(BaseHTTPRequestHandler):
         auth = self.headers.get("Authorization", "")
         if not auth.startswith("Bearer "):
             return False
-        return hmac.compare_digest(auth[7:].strip(), TOKEN)
+        token = auth[7:].strip()
+        return hmac.compare_digest(token, TOKEN) or (TOKEN_ALT and hmac.compare_digest(token, TOKEN_ALT))
 
     def _status_page(self):
         tasks = load_tasks()
