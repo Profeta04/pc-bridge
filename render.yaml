@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: pc-bridge-v2
+    runtime: python
+    plan: free
+    rootDir: relay
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "python server.py"
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: BRIDGE_TOKEN
+        sync: false
